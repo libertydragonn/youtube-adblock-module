@@ -1,12 +1,15 @@
 # YouTube Enhance Module (Surge / Shadowrocket)
 
-純本地版 YouTube & YouTube Music 去廣告模組（已移除第三方 Cloudflare Worker 中轉與上游腳本依賴），支援 **Surge** 與 **Shadowrocket（小火箭）**。
+純本地版 YouTube & YouTube Music 去廣告模組（已移除第三方 Cloudflare Worker 中轉與上游腳本依賴），**僅支援 iOS / iPadOS**，適用於 **[Surge](https://apps.apple.com/us/app/surge-6/id1442620678)** 與 **[Shadowrocket（小火箭）](https://apps.apple.com/us/app/shadowrocket/id932747118)**。
 
 ## 🎥 YouTube Enhance
 
 - **功能**：去廣告、畫中畫、背景播放、字幕翻譯（全本地處理，無外部伺服器中轉）
+- **支援系統**：僅支援 **iOS / iPadOS**（不支援 Android / Windows 等其他平台）
 - **適用 App**：YouTube & YouTube Music
-- **支援客戶端**：Surge、Shadowrocket（小火箭）
+- **支援客戶端（App Store 下載）**：
+  - [Surge（App Store）](https://apps.apple.com/us/app/surge-6/id1442620678)
+  - [Shadowrocket 小火箭（App Store）](https://apps.apple.com/us/app/shadowrocket/id932747118)
 - **安裝連結**：
 
 ```text
@@ -17,6 +20,7 @@ https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/Y
 
 ## ⚠️ 使用前必看
 
+- **僅支援 iOS / iPadOS**：需在 iPhone 或 iPad 上安裝上述 App Store 代理客戶端使用。
 - **必須連接代理節點（例如 VLESS 等）**：使用時需先在 Surge / Shadowrocket 連接可用的代理節點；若想自行搭建，可在 VPS 上部署 [3x-ui](https://github.com/MHSanaei/3x-ui) 等面板建立 VLESS 節點。
 - **必須開啟 MITM（HTTPS 解密）** 並安裝且在系統設定中完全信任對應的 CA 憑證，去廣告與增強功能才能正常生效：
   - **Surge**：開啟 `MITM`（並啟用 CA 憑證與系統信任）。
