@@ -17,6 +17,7 @@ https://raw.githubusercontent.com/libertydragonn/sgmodule/master/YouTube.Enhance
 
 ## ⚠️ 使用前必看
 
+- **必須連接代理節點（例如 VLESS 等）**：使用時需先在 Surge / Shadowrocket 連接可用的代理節點；若想自行搭建，可在 VPS 上部署 [3x-ui](https://github.com/MHSanaei/3x-ui) 等面板建立 VLESS 節點。
 - **必須開啟 MITM（HTTPS 解密）** 並安裝且在系統設定中完全信任對應的 CA 憑證，去廣告與增強功能才能正常生效：
   - **Surge**：開啟 `MITM`（並啟用 CA 憑證與系統信任）。
   - **Shadowrocket**：前往「設定 → HTTPS 解密」，開啟 **HTTPS 解密** 並產生／安裝／信任 CA 憑證，再到「配置 → 模組」貼上上方連結新增模組。
