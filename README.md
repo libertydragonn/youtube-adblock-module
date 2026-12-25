@@ -21,7 +21,9 @@ https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/Y
 ## ⚠️ 使用前必看
 
 - **僅支援 iOS / iPadOS**：需在 iPhone 或 iPad 上安裝上述 App Store 代理客戶端使用。
-- **必須連接代理節點（例如 VLESS 等）**：使用時需先在 Surge / Shadowrocket 連接可用的代理節點；若想自行搭建，可在 VPS 上部署 [3x-ui](https://github.com/MHSanaei/3x-ui) 等面板建立 VLESS 節點。
+- **必須連接代理節點（例如 VLESS、WireGuard 等）**：使用時需先在 Surge / Shadowrocket 連接可用的代理節點：
+  - **自行搭建**：可在 VPS 上部署 [3x-ui](https://github.com/MHSanaei/3x-ui) 等面板建立 VLESS 節點。
+  - **沒有 VPS 的替代方案**：可前往 [Proton VPN](https://protonvpn.com/) 註冊帳號，於官網後台下載 **WireGuard 配置檔**，再匯入 Surge / Shadowrocket 連線使用。
 - **必須開啟 MITM（HTTPS 解密）** 並安裝且在系統設定中完全信任對應的 CA 憑證，去廣告與增強功能才能正常生效：
   - **Surge**：開啟 `MITM`（並啟用 CA 憑證與系統信任）。
   - **Shadowrocket**：前往「設定 → HTTPS 解密」，開啟 **HTTPS 解密** 並產生／安裝／信任 CA 憑證，再到「配置 → 模組」貼上上方連結新增模組。
