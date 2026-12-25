@@ -10,10 +10,10 @@
 - **安裝連結**：
 
 ```text
-https://raw.githubusercontent.com/libertydragonn/sgmodule/master/YouTube.Enhance.sgmodule
+https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.sgmodule
 ```
 
-- **直接連結**：[YouTube.Enhance.sgmodule](https://raw.githubusercontent.com/libertydragonn/sgmodule/master/YouTube.Enhance.sgmodule)
+- **直接連結**：[YouTube.Enhance.sgmodule](https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.sgmodule)
 
 ## ⚠️ 使用前必看
 
