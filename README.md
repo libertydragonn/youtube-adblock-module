@@ -29,20 +29,27 @@ https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/Y
   - **Shadowrocket**：前往「設定 → HTTPS 解密」，開啟 **HTTPS 解密** 並產生／安裝／信任 CA 憑證，再到「配置 → 模組」貼上上方連結新增模組。
 - 安裝或更新模組後，請在客戶端更新外部資源，並將 YouTube App 完全劃掉後重新開啟。
 
+## 🔋 省電與發熱優化建議
+
+1. **關閉詳細日誌與調試模式**：日常使用務必關閉客戶端詳細日誌（Shadowrocket：「資料 → 代理 → 關閉日誌記錄」；Surge：`loglevel = notify`），並確保模組參數「啟用調試模式」保持 `false`，避免持續寫入大量日誌造成耗電與發熱。
+2. **調整畫質與適時開關模組**：因 YouTube 將 `/initplayback` 與影片串流 `/videoplayback` 放在同一域名（`*.googlevideo.com`），MITM 開啟期間所有影片流量都會經由本機 CPU 解密與重新加密；看片建議選 **1080p**（大幅降低碼率與 MITM 運算負擔），不看 YouTube 時可暫時關閉模組。
+3. **選擇較省電的代理協議**：優先使用 **VLESS + Reality (TCP/Vision)** 或 **WireGuard**，比 XHTTP + HTTP/2 Mux 更省電且發熱更低。
+4. **避免不必要的 MITM 與 `0.0.0.0` DNS 封鎖**：減少同時開啟多個 App 的 MITM（如非必要可關閉其他 App 解密），並避免使用會回傳 `0.0.0.0` 的廣告過濾 DNS 封鎖 `metrics.icloud.com` 等系統域名，否則 iOS 會頻繁重試喚醒網路。
+
 ## 🔒 安全清理與移除項目說明
 
-本倉庫由上游模組 fork 後進行過完整程式碼審核與淨化，已徹底移除以下第三方中轉、遠端依賴與無關內容，確保所有流量與解密均只在本機代理客戶端內直接與 YouTube 官方伺服器（`youtubei.googleapis.com`、`*.googlevideo.com`）互動：
+本倉庫由上游模組 fork 後進行過完整程式碼審核與淨化，已徹底移除以下第三方中轉、遠端依賴、冗餘腳本與無關內容，改採 **單一腳本（`youtube.response.js`）＋原生零 JS `[Map Local]`** 架構，確保所有流量與處理均只在本機代理客戶端內直接與 YouTube 官方伺服器（`youtubei.googleapis.com`、`*.googlevideo.com`）互動：
 
-1. **移除第三方閉源 Cloudflare Worker 中轉伺服器（`Script/Youtube/youtube.request.js`）**
-   - 移除寫死的第三方伺服器 `init-stream.maasea.workers.dev`、URL 拼接函式與請求重定向邏輯。
-   - **原風險**：上游新版在攔截 `*.googlevideo.com/initplayback` 請求時，會將整個播放請求（含加密的 Innertube 內容與標頭）連同明文解密金鑰 `ck`（`clientKey`）重定向至原作者控制的閉源伺服器，存在解密帳號憑證／Cookie 與記錄觀看行為的隱私風險。
-   - **替代方案**：改為命中本地金鑰時直接放行給 Google 官方 `*.googlevideo.com`，並恢復純本地 UMP 處理腳本 `Script/Youtube/youtube.ump.js`，在 Surge / Shadowrocket 本機完成 AES/HMAC 解密、去廣告與重新加密。
+1. **移除第三方閉源 Cloudflare Worker 與冗餘腳本（`youtube.request.js`、`youtube.ump.js`）**
+   - 原上游新版寫死第三方伺服器 `init-stream.maasea.workers.dev`，會將 `*.googlevideo.com/initplayback` 請求連同明文解密金鑰 `ck`（`clientKey`）轉送給原作者伺服器，存在解密帳號憑證／Cookie 與記錄觀看行為的隱私風險。
+   - 現已徹底移除 `youtube.request.js` 與 `youtube.ump.js`（以及 `log_event`／`config` 攔截規則），改以客戶端原生零 JS `[Map Local]` 對 `initplayback.+&(oad|ack)` 直接回傳空 `200`，大幅減少 JS 引擎冷啟動與後台耗電。
 
 2. **移除上游倉庫的遠端腳本依賴（`YouTube.Enhance.sgmodule`）**
-   - 將原本指向原作者倉庫（`Maasea/sgmodule`）的全部 `script-path` 改為指向本倉庫 `libertydragonn/youtube-adblock-module`，避免上游變動或遭竄改時被動拉取執行未知程式碼。
+   - 將原本指向原作者倉庫（`Maasea/sgmodule`）的 `script-path` 改為指向本倉庫 `libertydragonn/youtube-adblock-module`，避免上游變動或遭竄改時被動拉取執行未知程式碼。
 
-3. **移除殘留的外部 Google 翻譯請求死碼（`Script/Youtube/youtube.ump.js`）**
-   - 移除舊版殘留的 `translate.google.com` 歌詞翻譯請求函式與 `fetch` 呼叫，確保全部 3 支腳本零主動外連請求。
+3. **確保零主動外連請求（`Script/Youtube/youtube.response.js`）**
+   - 保留的唯一腳本 `Script/Youtube/youtube.response.js` 經完整審核無任何外部伺服器連線或 `fetch` 上報，且不再包含舊版 `translate.google.com` 歌詞翻譯死碼。
 
 4. **移除與 YouTube 無關的其他模組與腳本**
    - 刪除原倉庫中其餘 6 個非 YouTube 模組（`Alidns`、`Bilibili.Helper`、`KeepAds`、`SRSS`、`URLRewrite`、`WeRead`）及對應的 7 個腳本目錄（共 34 個檔案），僅保留 YouTube 去廣告核心檔案。
+
