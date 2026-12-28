@@ -5,7 +5,7 @@ YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已�
 ## 🎥 支援客戶端與安裝連結
 
 - **功能**：去廣告、畫中畫、背景播放（本機改寫 Protobuf 回應，無第三方伺服器中轉）、字幕自動翻譯（**於字幕網址附加 `&tlang=`，實際翻譯由 YouTube 官方伺服器完成，非離線／本機翻譯**）
-- **支援系統**：僅支援 **iOS / iPadOS**（不支援 Android / Windows 等其他平台）
+- **支援系統**：僅支援 **iOS / iPadOS**（不支援 Android；若在 **Windows / macOS** 上使用 **Chrome** 或 **Firefox** 瀏覽器，直接安裝 **AdGuard** 或 **uBlock Origin** 瀏覽器插件即可去廣告，無需使用本模組）
 - **適用 App**：YouTube & YouTube Music
 - **版本鎖定**：四份設定檔內的腳本網址皆已鎖定至不可變的固定 commit SHA（[`f5b5eb9`](https://github.com/libertydragonn/youtube-adblock-module/commit/f5b5eb9bfc010252e6b94c7211192e749ed4fdde)），不會因為後續 `master` 變動而靜默替換執行的 JS 腳本。
 - **固定版本發布頁**：如需連設定檔本身也固定版本（例如 `v1.0.0`），請前往 **[GitHub Releases](https://github.com/libertydragonn/youtube-adblock-module/releases)** 下載或取得對應 tag 的 Raw 連結。
@@ -19,7 +19,7 @@ YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已�
 
 ## ⚠️ 使用前必看
 
-- **僅支援 iOS / iPadOS**：需在 iPhone 或 iPad 上安裝上述 App Store 代理客戶端使用。
+- **僅支援 iOS / iPadOS**：需在 iPhone 或 iPad 上安裝上述 App Store 代理客戶端使用。**Windows / macOS** 使用者若透過 **Chrome** 或 **Firefox** 瀏覽，直接安裝 **AdGuard** 或 **uBlock Origin** 瀏覽器插件即可去廣告，無需使用本模組。
 - **必須連接代理節點（例如 VLESS、WireGuard 等）**：使用時需先在代理客戶端連接可用節點：
   - **自行搭建**：可在 VPS 上部署 [3x-ui](https://github.com/MHSanaei/3x-ui) 等面板建立 VLESS 節點。
   - **沒有 VPS 的替代方案**：可前往 [Proton VPN](https://protonvpn.com/) 註冊帳號，於官網後台下載 **WireGuard 配置檔**，再匯入客戶端連線使用。
