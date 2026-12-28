@@ -1,0 +1,33 @@
+#!name = Youtube (Music) Enhance
+#!desc = 适用于 Youtube & Youtube Music（移除第三方 Worker，单脚本 + 原生 reject-200，脚本锁定固定提交）
+#!author = Maasea (Modified by libertydragonn)
+#!homepage = https://github.com/libertydragonn/youtube-adblock-module
+#!system = iOS,iPadOS
+#!tag = YouTube, AdBlock
+#!date = 2026-12-28
+#
+# Original work: Maasea/sgmodule (https://github.com/Maasea/sgmodule), Apache License 2.0
+# Modified by libertydragonn (2026-12-28):
+#   - Removed third-party Cloudflare Worker & initplayback/log_event JS scripts
+#   - Replaced initplayback handling with native [Rewrite] reject-200
+#   - Adapted to Loon .plugin format; pinned script-path to immutable commit SHA f5b5eb9bfc010252e6b94c7211192e749ed4fdde
+
+[Argument]
+blockUpload = switch,true,tag=屏蔽上传按钮,desc=隐藏 YouTube 底部栏上传 (+) 按钮
+blockImmersive = switch,true,tag=屏蔽选段按钮,desc=隐藏 YouTube Music 底部栏选段按钮
+blockShorts = switch,false,tag=屏蔽Shorts按钮,desc=隐藏 YouTube 底部栏 Shorts 按钮
+captionLang = input,"off",tag=字幕翻译语言,desc=填入 Google Translate 语言代码（如 zh-Hant、zh-Hans），off 为关闭（字幕翻译由 YouTube 官方服务器提供）
+debug = switch,false,tag=启用调试模式,desc=输出更多日志，日常请保持 false 以省电
+
+[Rule]
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
+
+[Rewrite]
+^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&(oad|ack) reject-200
+
+[Script]
+http-response ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$ script-path=https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/f5b5eb9bfc010252e6b94c7211192e749ed4fdde/Script/Youtube/youtube.response.js,requires-body=true,binary-body-mode=true,timeout=10,argument=[{captionLang},{blockUpload},{blockImmersive},{blockShorts},{debug}],tag=youtube.response
+
+[Mitm]
+hostname = -redirector*.googlevideo.com, *.googlevideo.com, youtubei.googleapis.com

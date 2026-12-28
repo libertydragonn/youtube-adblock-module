@@ -1,0 +1,17 @@
+#!name=Youtube (Music) Enhance
+#!desc=适用于 Youtube & Youtube Music（Quantumult X 原生远程重写，单脚本 + reject-200，脚本锁定固定提交）
+#
+# Original work: Maasea/sgmodule (https://github.com/Maasea/sgmodule), Apache License 2.0
+# Modified by libertydragonn (2026-12-28):
+#   - Removed third-party Cloudflare Worker & initplayback/log_event JS scripts
+#   - Replaced initplayback handling with native reject-200
+#   - Adapted to Quantumult X native remote rewrite; pinned script URL to immutable commit SHA f5b5eb9bfc010252e6b94c7211192e749ed4fdde
+#
+# 注意：
+# 1. Quantumult X 远程重写不支持交互式参数开关，将套用默认选项（屏蔽上传/选段按钮、保留 Shorts、关闭字幕翻译与调试模式）。
+# 2. 请在 Quantumult X 主配置 [general] 中启用 udp_drop_list = ..., QUIC，避免 YouTube 走 QUIC 绕过 MITM。
+
+^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&(oad|ack) url reject-200
+^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/f5b5eb9bfc010252e6b94c7211192e749ed4fdde/Script/Youtube/youtube.response.js
+
+hostname = *.googlevideo.com, youtubei.googleapis.com

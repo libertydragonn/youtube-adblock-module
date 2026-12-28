@@ -1,36 +1,37 @@
-# YouTube Enhance Module (Surge / Shadowrocket)
+# YouTube Enhance Module (Surge / Shadowrocket / Loon / Stash / Quantumult X)
 
-YouTube & YouTube Music 去廣告模組（已移除第三方 Cloudflare Worker 中轉與上游腳本依賴，並將腳本鎖定至固定 commit SHA），**僅支援 iOS / iPadOS**，適用於 **[Surge](https://apps.apple.com/us/app/surge-6/id1442620678)** 與 **[Shadowrocket（小火箭）](https://apps.apple.com/us/app/shadowrocket/id932747118)**。
+YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已移除第三方 Cloudflare Worker 中轉與上游腳本依賴，所有客戶端共用同一份鎖定至固定 commit SHA 的 [`Script/Youtube/youtube.response.js`](Script/Youtube/youtube.response.js)），**僅支援 iOS / iPadOS**。
 
-## 🎥 YouTube Enhance
+## 🎥 支援客戶端與安裝連結
 
 - **功能**：去廣告、畫中畫、背景播放（本機改寫 Protobuf 回應，無第三方伺服器中轉）、字幕自動翻譯（**於字幕網址附加 `&tlang=`，實際翻譯由 YouTube 官方伺服器完成，非離線／本機翻譯**）
 - **支援系統**：僅支援 **iOS / iPadOS**（不支援 Android / Windows 等其他平台）
 - **適用 App**：YouTube & YouTube Music
-- **支援客戶端（App Store 下載）**：
-  - [Surge（App Store）](https://apps.apple.com/us/app/surge-6/id1442620678)
-  - [Shadowrocket 小火箭（App Store）](https://apps.apple.com/us/app/shadowrocket/id932747118)
-- **安裝連結**：
-  - 模組內 `script-path` 已鎖定至不可變的固定 commit SHA（[`f5b5eb9`](https://github.com/libertydragonn/youtube-adblock-module/commit/f5b5eb9bfc010252e6b94c7211192e749ed4fdde)），不會因為後續 `master` 變動而在背景靜默替換客戶端執行的 JS 腳本。
-  - 一般安裝連結（會取得最新模組檔，但其內 `script-path` 仍鎖定於固定 commit）：
+- **版本鎖定**：四份設定檔內的腳本網址皆已鎖定至不可變的固定 commit SHA（[`f5b5eb9`](https://github.com/libertydragonn/youtube-adblock-module/commit/f5b5eb9bfc010252e6b94c7211192e749ed4fdde)），不會因為後續 `master` 變動而靜默替換執行的 JS 腳本。
+- **固定版本發布頁**：如需連設定檔本身也固定版本（例如 `v1.0.0`），請前往 **[GitHub Releases](https://github.com/libertydragonn/youtube-adblock-module/releases)** 下載或取得對應 tag 的 Raw 連結。
 
-```text
-https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.sgmodule
-```
-
-- **直接連結**：[YouTube.Enhance.sgmodule](https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.sgmodule)
-- **若連 `.sgmodule` 檔也想完全固定版本**：可從 GitHub 點開特定 commit 的 `YouTube.Enhance.sgmodule` → **Raw** 取得該 commit 的安裝連結。
+| 客戶端（App Store 下載） | 設定檔 | 互動參數 | 內嵌 QUIC 封鎖 | 安裝連結（Raw） |
+| :--- | :--- | :---: | :---: | :--- |
+| [Surge](https://apps.apple.com/us/app/surge-6/id1442620678) / [Shadowrocket（小火箭）](https://apps.apple.com/us/app/shadowrocket/id932747118) | [YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.sgmodule` |
+| [Loon](https://apps.apple.com/us/app/loon/id1373567447) | [YouTube.Enhance.plugin](YouTube.Enhance.plugin) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.plugin` |
+| [Stash](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349) | [YouTube.Enhance.stoverride](YouTube.Enhance.stoverride) | 預設 JSON | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.stoverride` |
+| [Quantumult X](https://apps.apple.com/us/app/quantumult-x/id1443988620) | [YouTube.Enhance.snippet](YouTube.Enhance.snippet) | 不支援 | **需手動設定** | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.snippet` |
 
 ## ⚠️ 使用前必看
 
 - **僅支援 iOS / iPadOS**：需在 iPhone 或 iPad 上安裝上述 App Store 代理客戶端使用。
-- **必須連接代理節點（例如 VLESS、WireGuard 等）**：使用時需先在 Surge / Shadowrocket 連接可用的代理節點：
+- **必須連接代理節點（例如 VLESS、WireGuard 等）**：使用時需先在代理客戶端連接可用節點：
   - **自行搭建**：可在 VPS 上部署 [3x-ui](https://github.com/MHSanaei/3x-ui) 等面板建立 VLESS 節點。
-  - **沒有 VPS 的替代方案**：可前往 [Proton VPN](https://protonvpn.com/) 註冊帳號，於官網後台下載 **WireGuard 配置檔**，再匯入 Surge / Shadowrocket 連線使用。
+  - **沒有 VPS 的替代方案**：可前往 [Proton VPN](https://protonvpn.com/) 註冊帳號，於官網後台下載 **WireGuard 配置檔**，再匯入客戶端連線使用。
 - **必須開啟 MITM（HTTPS 解密）** 並安裝且在系統設定中完全信任對應的 CA 憑證，去廣告與增強功能才能正常生效：
-  - **Surge**：開啟 `MITM`（並啟用 CA 憑證與系統信任）。
-  - **Shadowrocket**：前往「設定 → HTTPS 解密」，開啟 **HTTPS 解密** 並產生／安裝／信任 CA 憑證，再到「配置 → 模組」貼上上方連結新增模組。
-- 安裝或更新模組後，請在客戶端更新外部資源，並將 YouTube App 完全劃掉後重新開啟。
+  - **Surge**：開啟 `MITM`（並啟用 CA 憑證與系統信任），在「模組」匯入 `.sgmodule` 連結。
+  - **Shadowrocket**：前往「設定 → HTTPS 解密」，開啟 **HTTPS 解密** 並產生／安裝／信任 CA 憑證，再到「配置 → 模組」貼上 `.sgmodule` 連結。
+  - **Loon**：前往「設定 → MitM」開啟解密並安裝／信任 CA 憑證，在「插件 → ＋」貼上 `.plugin` 連結並依需求調整 `[Argument]` 參數開關。
+  - **Stash**：開啟「HTTPS 解密」與「腳本」並安裝／信任 CA 憑證，在「覆寫 → ＋」貼上 `.stoverride` 連結。為相容各版本 Stash，參數採預設 JSON 字串（隱藏上傳／選段按鈕、保留 Shorts、關閉字幕翻譯與除錯模式）；如需自訂，可直接編輯覆寫檔內的 `argument` 欄位。
+  - **Quantumult X**：開啟「重寫」與「MitM」並安裝／信任 CA 憑證，在「重寫 → 資源」貼上 `.snippet` 連結。**請留意兩項原生限制**：
+    1. 遠端重寫不支援互動參數開關，將套用預設選項（屏蔽上傳／選段按鈕、保留 Shorts、關閉字幕翻譯與除錯模式）。
+    2. 遠端重寫無法內嵌分流規則，請務必在主設定 `[general]` 中手動加入或取消註解 `udp_drop_list = ..., QUIC`，避免 YouTube 走 QUIC/UDP 443 繞過 MITM。
+- 安裝或更新設定後，請在客戶端更新外部資源，並將 YouTube App 完全劃掉後重新開啟。
 
 ## 🔋 省電與發熱優化建議
 
@@ -41,37 +42,38 @@ https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/Y
 
 ## 🔒 安全清理、驗證與邊界說明
 
-本倉庫由 [`Maasea/sgmodule`](https://github.com/Maasea/sgmodule) fork 後進行修改與清理，採 **單一腳本（`youtube.response.js`）＋原生零 JS `[Map Local]`** 架構：
+本倉庫由 [`Maasea/sgmodule`](https://github.com/Maasea/sgmodule) fork 後進行修改與清理，所有客戶端皆採 **單一腳本（`youtube.response.js`）＋原生零 JS 空 `200` 攔截** 架構：
 
 ### 已移除項目
 1. **移除第三方閉源 Cloudflare Worker 與冗餘腳本（`youtube.request.js`、`youtube.ump.js`）**
    - 上游新版寫死第三方伺服器 `init-stream.maasea.workers.dev`，會將 `*.googlevideo.com/initplayback` 請求連同明文解密金鑰 `ck`（`clientKey`）轉送給原作者伺服器，存在解密帳號憑證／Cookie 與記錄觀看行為的隱私風險。
-   - 本倉庫已移除上述腳本與 `log_event`／`config` 攔截規則（包含舊版殘留的 `translate.google.com` 歌詞翻譯死碼），改以客戶端原生 `[Map Local]` 對 `initplayback.+&(oad|ack)` 直接回傳空 `200`。
+   - 本倉庫已移除上述腳本與 `log_event`／`config` 攔截規則（包含舊版殘留的 `translate.google.com` 歌詞翻譯死碼），改以客戶端原生空 `200` 規則（`[Map Local]` / `reject-200`）處理 `initplayback.+&(oad|ack)`。
 2. **移除 `youtube.response.js` 內未使用的敏感與外連程式碼**
    - 移除 `youtube.response.config.*` / `youtube.ump.encrypted.*` Protobuf 類別、`onesieHotConfig`（`clientKey`/`encryptKey`）提取與 `YouTubeConfig` 寫入，以及未使用的 `$httpClient` / `$task.fetch` 方法。
    - 將檔案內 **Section 2（全部自訂回應處理邏輯與客戶端適配層）** 格式化為易讀多行 JS 並補上空值防護。
-3. **鎖定 `script-path` 為不可變 commit SHA**
-   - [YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule) 的 `script-path` 已從原本的浮動 `master`（且原指向上游 `Maasea/sgmodule`）改為鎖定固定 commit SHA `f5b5eb9bfc010252e6b94c7211192e749ed4fdde`。
+3. **鎖定腳本路徑為不可變 commit SHA**
+   - 四份客戶端設定檔（`.sgmodule`、`.plugin`、`.stoverride`、`.snippet`）的腳本網址皆鎖定於固定 commit SHA `f5b5eb9bfc010252e6b94c7211192e749ed4fdde`。
 4. **移除與 YouTube 無關的其他模組與腳本**
    - 刪除原倉庫中其餘 6 個非 YouTube 模組（`Alidns`、`Bilibili.Helper`、`KeepAds`、`SRSS`、`URLRewrite`、`WeRead`）及對應的 7 個腳本目錄（共 34 個檔案）。
 
 ### 自動化驗證
-本倉庫附帶零外部依賴的驗證腳本 [`tests/verify.mjs`](tests/verify.mjs)，可使用 Node.js 執行：
+本倉庫附帶零外部依賴的驗證腳本 [`tests/verify.mjs`](tests/verify.mjs)，並透過 GitHub Actions CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）於每次 push / PR 自動執行：
 
 ```bash
 node tests/verify.mjs
 ```
 
-涵蓋項目：JS 語法檢查、Apache 2.0 修改聲明檢查、可執行程式碼靜態安全掃描（禁止第三方網址、`$httpClient`/`$task.fetch`/`eval`/`clientKey`/`log_event`）、`script-path` SHA 鎖定與 `git show` 逐位元組比對、`[Map Local]` / `[Script]` 正則邊界測試，以及真實二進位 Protobuf 沙盒測試（`player`、`reel_watch_sequence`、`guide`、`account/get_setting`、`get_watch`、`browse`）。
+涵蓋項目：JS 語法檢查、Apache 2.0 修改聲明檢查、可執行程式碼與四份設定檔靜態安全掃描（禁止第三方網址、`$httpClient`/`$task.fetch`/`eval`/`clientKey`/`log_event`）、四份設定檔腳本 URL SHA 鎖定與 `git show` 逐位元組比對、規則正則一致性與客戶端結構檢查，以及真實二進位 Protobuf 沙盒測試（涵蓋 **Surge / Shadowrocket / Stash**、**Loon** 與 **Quantumult X** 三套適配層）。
 
 ### 已知限制與邊界（請如實評估）
 1. **無上游原始碼、非專業安全稽核**：上游僅發布編譯後的 JS（未公開 TypeScript 與 `.proto` 原始碼）。[youtube.response.js](Script/Youtube/youtube.response.js) 的 Section 1 仍保留上游編譯的 `fast-text-encoding`、`@protobuf-ts/runtime` 與 YouTube Protobuf 類別定義（經靜態搜尋未發現寫死的外部回傳伺服器或 `eval`，但靜態掃描不等於第三方專業安全稽核）。若未來 YouTube 變更 Protobuf 介面，因缺乏 `.proto` 原始碼，維護與除錯成本較高。
-2. **`initplayback` `[Map Local]` 需持續實機觀察**：改以 `[Map Local]` 對 `initplayback.+&(oad|ack)` 回傳空 `200` 後，已於 iOS Shadowrocket（YouTube `21.51.1`）抓包日誌確認會退回 `get_watch`，但是否影響不同 iOS／YouTube 版本的起播速度、畫中畫或自動連播穩定性，仍建議實機對照測試。
+2. **`initplayback` 空 `200` 需持續實機觀察**：改以原生空 `200` 處理 `initplayback.+&(oad|ack)` 後，已於 iOS Shadowrocket（YouTube `21.51.1`）抓包日誌確認會退回 `get_watch`，但是否影響不同 iOS／YouTube 版本的起播速度、畫中畫或自動連播穩定性，仍建議實機對照測試。
 3. **`*.googlevideo.com` MITM 解密範圍與耗電**：因 `/initplayback` 與影片串流 `/videoplayback` 共用 `*.googlevideo.com`，開啟 MITM 期間影片流量仍會經手機本機加解密，會帶來額外耗電與發熱（請參考上方省電建議）。
 4. **字幕翻譯非本機離線**：模組僅在字幕網址加上 `&tlang=<語言>`，實際翻譯仍由 YouTube 官方伺服器提供。
+5. **多客戶端實機驗證狀態**：目前僅 **Shadowrocket** 有實機抓包日誌佐證；**Surge、Loon、Stash、Quantumult X** 僅通過語法／結構檢查與 Node.js 適配層沙盒測試，尚未完成實機測試。
 
 ## 📜 授權與致謝
 
 - 本專案沿用 **[Apache License 2.0](LICENSE)**。
 - **原始作者與出處**：本倉庫衍生自 **Maasea** 的 [`Maasea/sgmodule`](https://github.com/Maasea/sgmodule)（並包含上游整合之 `fast-text-encoding` 與 `@protobuf-ts/runtime`）。
-- 依 Apache License 2.0 第 4(b) 條規定，已修改的檔案（[YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule) 與 [Script/Youtube/youtube.response.js](Script/Youtube/youtube.response.js)）皆已於檔頭明確註明原作者、授權條款與修改內容。
+- 依 Apache License 2.0 第 4(b) 條規定，已修改的檔案（[YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule)、[YouTube.Enhance.plugin](YouTube.Enhance.plugin)、[YouTube.Enhance.stoverride](YouTube.Enhance.stoverride)、[YouTube.Enhance.snippet](YouTube.Enhance.snippet) 與 [Script/Youtube/youtube.response.js](Script/Youtube/youtube.response.js)）皆已於檔頭明確註明原作者、授權條款與修改內容。
