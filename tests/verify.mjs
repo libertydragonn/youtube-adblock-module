@@ -132,6 +132,28 @@ assert.equal(
 console.log(`PASS 3: All 4 configs pin immutable SHA ${pinnedSha} (byte-for-byte match)`);
 
 // ---------------------------------------------------------------------------
+// Check 3b: README.md full-SHA immutable config links match disk byte-for-byte
+// ---------------------------------------------------------------------------
+const readmeText = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
+for (const filename of ['YouTube.Enhance.sgmodule', 'YouTube.Enhance.plugin', 'YouTube.Enhance.stoverride', 'YouTube.Enhance.snippet']) {
+  const escaped = filename.replace(/\./g, '\\.');
+  const re = new RegExp(`https://raw\\.githubusercontent\\.com/libertydragonn/youtube-adblock-module/([0-9a-f]{40})/${escaped}`);
+  const match = readmeText.match(re);
+  assert.ok(match, `README.md missing immutable 40-char commit SHA URL for ${filename}`);
+  const cfgSha = match[1];
+  const cfgBlob = execFileSync('git', ['-C', repoRoot, 'show', `${cfgSha}:${filename}`], {
+    maxBuffer: 10 * 1024 * 1024,
+  });
+  const cfgDisk = fs.readFileSync(path.join(repoRoot, filename));
+  assert.equal(
+    Buffer.compare(cfgBlob, cfgDisk),
+    0,
+    `${filename} on disk differs from README.md pinned commit ${cfgSha}`
+  );
+}
+console.log('PASS 3b: README.md full-SHA immutable links for all 4 configs verified byte-for-byte against git');
+
+// ---------------------------------------------------------------------------
 // Check 4: Regex parity across all 4 configs & client-specific structure
 // ---------------------------------------------------------------------------
 const regexSets = [

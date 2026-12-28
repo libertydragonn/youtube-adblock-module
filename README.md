@@ -7,15 +7,26 @@ YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已�
 - **功能**：去廣告、畫中畫、背景播放（本機改寫 Protobuf 回應，無第三方伺服器中轉）、字幕自動翻譯（**於字幕網址附加 `&tlang=`，實際翻譯由 YouTube 官方伺服器完成，非離線／本機翻譯**）
 - **支援系統**：僅支援 **iOS / iPadOS**（不支援 Android；若在 **Windows / macOS** 上使用 **Chrome** 或 **Firefox** 瀏覽器，直接安裝 **AdGuard** 或 **uBlock Origin** 瀏覽器插件即可去廣告，無需使用本模組）
 - **適用 App**：YouTube & YouTube Music
-- **版本鎖定**：四份設定檔內的腳本網址皆已鎖定至不可變的固定 commit SHA（[`f5b5eb9`](https://github.com/libertydragonn/youtube-adblock-module/commit/f5b5eb9bfc010252e6b94c7211192e749ed4fdde)），不會因為後續 `master` 變動而靜默替換執行的 JS 腳本。
-- **固定版本發布頁**：如需連設定檔本身也固定版本（例如 `v1.0.0`），請前往 **[GitHub Releases](https://github.com/libertydragonn/youtube-adblock-module/releases)** 下載或取得對應 tag 的 Raw 連結。
+- **版本鎖定說明（重要威脅模型）**：
+  - 四份設定檔內的腳本網址皆已鎖定至不可變 commit SHA（[`f5b5eb9`](https://github.com/libertydragonn/youtube-adblock-module/commit/f5b5eb9bfc010252e6b94c7211192e749ed4fdde)）。
+  - 但**只有同時使用下方「含完整 40 碼 commit SHA 的設定檔連結」，才能真正鎖定設定檔內容**。`master` 分支與 Git tag（如 `v1.0.0`、`v1.0.1`）本身都是可變動的——若倉庫帳號遭盜用，攻擊者仍可直接修改分支或移動 tag，將設定檔改指向其他腳本。
 
-| 客戶端（App Store 下載） | 設定檔 | 互動參數 | 內嵌 QUIC 封鎖 | 安裝連結（Raw） |
+### 不可變完整 commit SHA 連結（最安全，建議使用）
+
+| 客戶端（App Store 下載） | 設定檔 | 互動參數 | 內嵌 QUIC 封鎖 | 不可變安裝連結（SHA：`e51535d`） |
 | :--- | :--- | :---: | :---: | :--- |
-| [Surge](https://apps.apple.com/us/app/surge-6/id1442620678) / [Shadowrocket（小火箭）](https://apps.apple.com/us/app/shadowrocket/id932747118) | [YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.sgmodule` |
-| [Loon](https://apps.apple.com/us/app/loon/id1373567447) | [YouTube.Enhance.plugin](YouTube.Enhance.plugin) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.plugin` |
-| [Stash](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349) | [YouTube.Enhance.stoverride](YouTube.Enhance.stoverride) | 預設 JSON | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.stoverride` |
-| [Quantumult X](https://apps.apple.com/us/app/quantumult-x/id1443988620) | [YouTube.Enhance.snippet](YouTube.Enhance.snippet) | 不支援 | **需手動設定** | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.snippet` |
+| [Surge](https://apps.apple.com/us/app/surge-6/id1442620678) / [Shadowrocket（小火箭）](https://apps.apple.com/us/app/shadowrocket/id932747118) | [YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.sgmodule` |
+| [Loon](https://apps.apple.com/us/app/loon/id1373567447) | [YouTube.Enhance.plugin](YouTube.Enhance.plugin) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.plugin` |
+| [Stash](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349) | [YouTube.Enhance.stoverride](YouTube.Enhance.stoverride) | 預設 JSON | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.stoverride` |
+| [Quantumult X](https://apps.apple.com/us/app/quantumult-x/id1443988620) | [YouTube.Enhance.snippet](YouTube.Enhance.snippet) | 不支援 | **需手動設定** | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.snippet` |
+
+### 可變動連結（便利追蹤更新，但不防帳號被盜改寫設定檔）
+
+- **Surge / Shadowrocket**：`https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.sgmodule`
+- **Loon**：`https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.plugin`
+- **Stash**：`https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.stoverride`
+- **Quantumult X**：`https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/master/YouTube.Enhance.snippet`
+- **版本發布頁**：[GitHub Releases](https://github.com/libertydragonn/youtube-adblock-module/releases)（註：Git tag 亦可被移動，若追求完全不可變，請優先使用上方含 40 碼 commit SHA 的 Raw 連結）。
 
 ## ⚠️ 使用前必看
 
@@ -42,18 +53,20 @@ YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已�
 
 ## 🔒 安全清理、驗證與邊界說明
 
-本倉庫由 [`Maasea/sgmodule`](https://github.com/Maasea/sgmodule) fork 後進行修改與清理，所有客戶端皆採 **單一腳本（`youtube.response.js`）＋原生零 JS 空 `200` 攔截** 架構：
+本倉庫由 [`Maasea/sgmodule`](https://github.com/Maasea/sgmodule) fork（基線 commit `65075cd`）後進行修改與清理，所有客戶端皆採 **單一腳本（`youtube.response.js`）＋原生零 JS 空 `200` 攔截** 架構：
 
 ### 已移除項目
 1. **移除第三方閉源 Cloudflare Worker 與冗餘腳本（`youtube.request.js`、`youtube.ump.js`）**
    - 上游新版寫死第三方伺服器 `init-stream.maasea.workers.dev`，會將 `*.googlevideo.com/initplayback` 請求連同明文解密金鑰 `ck`（`clientKey`）轉送給原作者伺服器，存在解密帳號憑證／Cookie 與記錄觀看行為的隱私風險。
-   - 本倉庫已移除上述腳本與 `log_event`／`config` 攔截規則（包含舊版殘留的 `translate.google.com` 歌詞翻譯死碼），改以客戶端原生空 `200` 規則（`[Map Local]` / `reject-200`）處理 `initplayback.+&(oad|ack)`。
+   - 本倉庫已移除上述腳本與 `log_event`／`config` 攔截規則，改以客戶端原生空 `200` 規則（`[Map Local]` / `reject-200`）處理 `initplayback.+&(oad|ack)`。
 2. **移除 `youtube.response.js` 內未使用的敏感與外連程式碼**
    - 移除 `youtube.response.config.*` / `youtube.ump.encrypted.*` Protobuf 類別、`onesieHotConfig`（`clientKey`/`encryptKey`）提取與 `YouTubeConfig` 寫入，以及未使用的 `$httpClient` / `$task.fetch` 方法。
    - 將檔案內 **Section 2（全部自訂回應處理邏輯與客戶端適配層）** 格式化為易讀多行 JS 並補上空值防護。
-3. **鎖定腳本路徑為不可變 commit SHA**
-   - 四份客戶端設定檔（`.sgmodule`、`.plugin`、`.stoverride`、`.snippet`）的腳本網址皆鎖定於固定 commit SHA `f5b5eb9bfc010252e6b94c7211192e749ed4fdde`。
-4. **移除與 YouTube 無關的其他模組與腳本**
+3. **鎖定腳本路徑與提供完整 SHA 設定檔連結**
+   - 四份客戶端設定檔（`.sgmodule`、`.plugin`、`.stoverride`、`.snippet`）的腳本網址皆鎖定於固定 commit SHA `f5b5eb9bfc010252e6b94c7211192e749ed4fdde`，並在 `README.md` 列出四份設定檔對應的完整 40 碼 commit SHA 安裝連結（`e51535d69bac871dcf8fee83e17bcc6b23c21424`）。
+4. **統一四份設定檔的 MITM 排除規則**
+   - 四份設定檔皆排除 `-redirector*.googlevideo.com`，僅解密 `*.googlevideo.com` 與 `youtubei.googleapis.com`。
+5. **移除與 YouTube 無關的其他模組與腳本**
    - 刪除原倉庫中其餘 6 個非 YouTube 模組（`Alidns`、`Bilibili.Helper`、`KeepAds`、`SRSS`、`URLRewrite`、`WeRead`）及對應的 7 個腳本目錄（共 34 個檔案）。
 
 ### 自動化驗證
@@ -63,14 +76,20 @@ YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已�
 node tests/verify.mjs
 ```
 
-涵蓋項目：JS 語法檢查、Apache 2.0 修改聲明檢查、可執行程式碼與四份設定檔靜態安全掃描（禁止第三方網址、`$httpClient`/`$task.fetch`/`eval`/`clientKey`/`log_event`）、四份設定檔腳本 URL SHA 鎖定與 `git show` 逐位元組比對、規則正則一致性與客戶端結構檢查，以及真實二進位 Protobuf 沙盒測試（涵蓋 **Surge / Shadowrocket / Stash**、**Loon** 與 **Quantumult X** 三套適配層）。
+涵蓋項目：
+- **Check 1**：JS 語法檢查與五個已修改檔案的 Apache 2.0 聲明檢查。
+- **Check 2**：可執行程式碼與四份設定檔的靜態安全掃描（禁止第三方網址、`$httpClient`/`$task.fetch`/`eval`/`clientKey`/`log_event`）。
+- **Check 3 / 3b**：四份設定檔內腳本 URL 的 SHA 鎖定檢查，以及 `README.md` 中四份設定檔 40 碼 commit SHA 連結與磁碟檔案的 `git show` 逐位元組比對。
+- **Check 4**：規則正則一致性、四份設定檔 `-redirector*.googlevideo.com` MITM 排除一致性與客戶端語法結構檢查。
+- **Check 5**：自行構造的二進位 Protobuf 沙盒測試（涵蓋 **Surge / Shadowrocket / Stash**、**Loon** 與 **Quantumult X** 三套適配層）。
+- **Check 6**：與上游未修改基線（`65075cd`）的修改前後逐位元組輸出比對（共 10 組 Surge / Loon / Quantumult X 案例，確認輸出位元組完全一致，且僅移除 `YouTubeConfig` 寫入）。
 
 ### 已知限制與邊界（請如實評估）
 1. **無上游原始碼、非專業安全稽核**：上游僅發布編譯後的 JS（未公開 TypeScript 與 `.proto` 原始碼）。[youtube.response.js](Script/Youtube/youtube.response.js) 的 Section 1 仍保留上游編譯的 `fast-text-encoding`、`@protobuf-ts/runtime` 與 YouTube Protobuf 類別定義（經靜態搜尋未發現寫死的外部回傳伺服器或 `eval`，但靜態掃描不等於第三方專業安全稽核）。若未來 YouTube 變更 Protobuf 介面，因缺乏 `.proto` 原始碼，維護與除錯成本較高。
-2. **`initplayback` 空 `200` 需持續實機觀察**：改以原生空 `200` 處理 `initplayback.+&(oad|ack)` 後，已於 iOS Shadowrocket（YouTube `21.51.1`）抓包日誌確認會退回 `get_watch`，但是否影響不同 iOS／YouTube 版本的起播速度、畫中畫或自動連播穩定性，仍建議實機對照測試。
+2. **目前版本尚未完成實機驗證（無實機日誌可核實）**：倉庫中不包含實機抓包日誌；先前檢視的 Shadowrocket 日誌採集於本次重構（改為原生空 `200` 與清理 `f5b5eb9` 腳本）之前，因此不能證明目前版本於實機可用。改用原生空 `200` 對起播速度、畫中畫及播放穩定性的實際影響，以及五款客戶端（Surge、Shadowrocket、Loon、Stash、Quantumult X）的實機相容性，皆仍需在實機上驗證。
 3. **`*.googlevideo.com` MITM 解密範圍與耗電**：因 `/initplayback` 與影片串流 `/videoplayback` 共用 `*.googlevideo.com`，開啟 MITM 期間影片流量仍會經手機本機加解密，會帶來額外耗電與發熱（請參考上方省電建議）。
 4. **字幕翻譯非本機離線**：模組僅在字幕網址加上 `&tlang=<語言>`，實際翻譯仍由 YouTube 官方伺服器提供。
-5. **多客戶端實機驗證狀態**：目前僅 **Shadowrocket** 有實機抓包日誌佐證；**Surge、Loon、Stash、Quantumult X** 僅通過語法／結構檢查與 Node.js 適配層沙盒測試，尚未完成實機測試。
+5. **自動化測試僅使用自行構造的最小測試資料**：`tests/verify.mjs` 雖已加入與上游未修改版本（`65075cd`）的修改前後逐位元組輸出比對，但輸入皆為人工構造的最小 Protobuf 樣本，而非真實抓取的 YouTube API 回應，通過測試並不保證能正確處理所有真實 YouTube 回應格式或未來介面改動。
 
 ## 📜 授權與致謝
 
