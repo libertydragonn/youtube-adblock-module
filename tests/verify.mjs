@@ -177,6 +177,9 @@ for (const { label, initPattern, scriptPattern } of regexSets) {
   assert.equal(scRegex.test('https://rr3---sn-ajogu5-5v.googlevideo.com/videoplayback?expire=123'), false, `${label}: must NOT match videoplayback`);
 }
 
+// Surge / Shadowrocket MITM exclusion parity
+assert.match(surgeText, /\[MITM\]\s*\nhostname\s*=\s*%APPEND%\s+-redirector\*\.googlevideo\.com,\s*\*\.googlevideo\.com,\s*youtubei\.googleapis\.com/, 'Surge [MITM] hostname mismatch');
+
 // Loon structural checks
 for (const key of ['blockUpload', 'blockImmersive', 'blockShorts', 'captionLang', 'debug']) {
   assert.match(loonText, new RegExp(`^${key}\\s*=\\s*(switch|input),`, 'm'), `Loon [Argument] missing ${key}`);
@@ -191,7 +194,7 @@ assert.match(
 assert.match(loonText, /\[Rewrite\]\s*\n\S+\s+reject-200\b/, 'Loon [Rewrite] must end with reject-200');
 assert.match(loonText, /AND,\(\(DOMAIN-SUFFIX,googlevideo\.com\),\(PROTOCOL,UDP\)\),REJECT/, 'Loon [Rule] missing googlevideo UDP REJECT');
 assert.match(loonText, /AND,\(\(DOMAIN,youtubei\.googleapis\.com\),\(PROTOCOL,UDP\)\),REJECT/, 'Loon [Rule] missing youtubei UDP REJECT');
-assert.match(loonText, /\[Mitm\]\s*\nhostname\s*=.*\*\.\bgooglevideo\.com\b.*youtubei\.googleapis\.com/, 'Loon [Mitm] missing required hostnames');
+assert.match(loonText, /\[Mitm\]\s*\nhostname\s*=\s*-redirector\*\.googlevideo\.com,\s*\*\.googlevideo\.com,\s*youtubei\.googleapis\.com/, 'Loon [Mitm] hostname mismatch');
 
 // Stash structural checks
 assert.match(stashText, /^\s*require-body:\s*true$/m, 'Stash missing require-body: true');
@@ -200,6 +203,7 @@ assert.match(stashText, /^\s*max-size:\s*4194304$/m, 'Stash missing max-size: 41
 assert.match(stashText, /^\s*type:\s*response$/m, 'Stash missing type: response');
 assert.match(stashText, /-\s*AND,\(\(DOMAIN-SUFFIX,googlevideo\.com\),\(NETWORK,udp\)\),REJECT/, 'Stash rules missing googlevideo UDP REJECT');
 assert.match(stashText, /-\s*AND,\(\(DOMAIN,youtubei\.googleapis\.com\),\(NETWORK,udp\)\),REJECT/, 'Stash rules missing youtubei UDP REJECT');
+assert.match(stashText, /-\s*'-redirector\*\.googlevideo\.com'/, 'Stash mitm missing quoted -redirector*.googlevideo.com');
 assert.match(stashText, /-\s*'\*\.googlevideo\.com'/, 'Stash mitm missing quoted *.googlevideo.com');
 assert.match(stashText, /-\s*'youtubei\.googleapis\.com'/, 'Stash mitm missing quoted youtubei.googleapis.com');
 assert.match(stashText, /url-rewrite:\s*\n\s*-\s*'.*\s-\sreject-200'/, 'Stash url-rewrite must end with - reject-200');
@@ -214,11 +218,11 @@ for (const key of ['captionLang', 'blockUpload', 'blockImmersive', 'blockShorts'
 // Quantumult X structural checks
 assert.match(quanxText, /\burl\s+reject-200\b/, 'QuanX missing url reject-200');
 assert.match(quanxText, /\burl\s+script-response-body\s+/, 'QuanX missing url script-response-body');
-assert.match(quanxText, /^hostname\s*=\s*\*\.googlevideo\.com,\s*youtubei\.googleapis\.com$/m, 'QuanX hostname line mismatch');
+assert.match(quanxText, /^hostname\s*=\s*-redirector\*\.googlevideo\.com,\s*\*\.googlevideo\.com,\s*youtubei\.googleapis\.com$/m, 'QuanX hostname line mismatch');
 assert.equal(/^\s*\[rewrite_local\]/m.test(quanxText), false, 'QuanX remote snippet must NOT contain [rewrite_local]');
 assert.equal(/^\s*\[mitm\]/m.test(quanxText), false, 'QuanX remote snippet must NOT contain [mitm]');
 
-console.log('PASS 4: Regex parity and client-specific syntax verified for all 4 configs');
+console.log('PASS 4: Regex parity, MITM exclusions, and client-specific syntax verified for all 4 configs');
 
 // ---------------------------------------------------------------------------
 // Minimal protobuf wire-format helpers for real binary runtime tests
@@ -264,7 +268,7 @@ function baseGlobals({ url, done, onHttpCall }) {
   };
 }
 
-async function runResponseScript({ url, bodyBytes, argObj = {}, rawArgument, store = {} }) {
+async function runResponseScript({ code = scriptText, url, bodyBytes, argObj = {}, rawArgument, store = {} }) {
   let httpCalls = 0;
   let doneValue = null;
   let resolveDone;
@@ -302,13 +306,13 @@ async function runResponseScript({ url, bodyBytes, argObj = {}, rawArgument, sto
   };
   sandbox.globalThis = sandbox;
 
-  vm.runInContext(scriptText, vm.createContext(sandbox));
+  vm.runInContext(code, vm.createContext(sandbox));
   await Promise.race([donePromise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))]);
   assert.equal(httpCalls, 0, 'Outbound HTTP call detected');
   return { doneValue, store: mem };
 }
 
-async function runLoonResponseScript({ url, bodyBytes, argObj = {}, store = {} }) {
+async function runLoonResponseScript({ code = scriptText, url, bodyBytes, argObj = {}, store = {} }) {
   let httpCalls = 0;
   let doneValue = null;
   let resolveDone;
@@ -340,13 +344,13 @@ async function runLoonResponseScript({ url, bodyBytes, argObj = {}, store = {} }
   };
   sandbox.globalThis = sandbox;
 
-  vm.runInContext(scriptText, vm.createContext(sandbox));
+  vm.runInContext(code, vm.createContext(sandbox));
   await Promise.race([donePromise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))]);
   assert.equal(httpCalls, 0, 'Outbound HTTP call detected');
   return { doneValue, store: mem };
 }
 
-async function runQuanXResponseScript({ url, bodyBytes, store = {} }) {
+async function runQuanXResponseScript({ code = scriptText, url, bodyBytes, store = {} }) {
   let httpCalls = 0;
   let doneValue = null;
   let resolveDone;
@@ -375,7 +379,7 @@ async function runQuanXResponseScript({ url, bodyBytes, store = {} }) {
   };
   sandbox.globalThis = sandbox;
 
-  vm.runInContext(scriptText, vm.createContext(sandbox));
+  vm.runInContext(code, vm.createContext(sandbox));
   await Promise.race([donePromise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))]);
   assert.equal(httpCalls, 0, 'Outbound HTTP call detected');
   return { doneValue, store: mem };
@@ -618,6 +622,70 @@ function buildBrowseFixture() {
   assert.equal(adCache.whiteNo.includes(8888), true, 'QuanX $prefs must cache organic field 8888');
   assert.equal(browseRes.store.YouTubeConfig, undefined, 'QuanX $prefs must never store YouTubeConfig');
   console.log('PASS 5i: Quantumult X adapter (G) handles ArrayBuffer bodyBytes and $prefs');
+}
+
+// ---------------------------------------------------------------------------
+// Check 6: Before-vs-after differential parity vs unmodified upstream 65075cd
+// (Uses synthetic minimal protobuf fixtures, NOT real captured YouTube traffic.)
+// ---------------------------------------------------------------------------
+{
+  const upstreamSha = '65075cdb388fc5e3094afd7e7314c67b243f3525';
+  const upstreamScriptText = execFileSync(
+    'git',
+    ['-C', repoRoot, 'show', `${upstreamSha}:Script/Youtube/youtube.response.js`],
+    { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }
+  );
+
+  const { playerBytes } = buildPlayerFixture();
+  const shortsBytes = concatBytes(
+    fieldBytes(2, fieldBytes(1, concatBytes(fieldBytes(139608561, fieldBytes(16, fieldBool(1, true))), fieldString(99, 'SHORTS_AD_MARKER')))),
+    fieldBytes(2, fieldBytes(1, concatBytes(fieldBytes(139608561, fieldBytes(8, new Uint8Array())), fieldString(99, 'SHORTS_KEEP_MARKER'))))
+  );
+  const guideBytes = buildGuideFixture();
+  const watchBytes = fieldBytes(
+    1,
+    fieldBytes(2, concatBytes(fieldBytes(2, new Uint8Array(0)), fieldBytes(7, fieldBytes(1, Buffer.from('WATCH_AD_MARKER')))))
+  );
+  const browseBytes = buildBrowseFixture();
+
+  const cases = [
+    ['surge player', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false', playerBytes, { captionLang: 'zh-Hant' }],
+    ['surge reel_watch_sequence', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/reel/reel_watch_sequence', shortsBytes, {}],
+    ['surge guide', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/guide', guideBytes, {}],
+    ['surge account/get_setting', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/account/get_setting', new Uint8Array(), {}],
+    ['surge get_watch', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/get_watch?id=test', watchBytes, {}],
+    ['surge browse', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/browse', browseBytes, {}],
+    ['loon player', 'loon', 'https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false', playerBytes, { captionLang: 'zh-Hant', blockUpload: true, blockImmersive: true, blockShorts: true, debug: false }],
+    ['loon guide', 'loon', 'https://youtubei.googleapis.com/youtubei/v1/guide', guideBytes, { captionLang: 'off', blockUpload: true, blockImmersive: true, blockShorts: true, debug: false }],
+    ['quanx player', 'quanx', 'https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false', playerBytes, {}],
+    ['quanx browse', 'quanx', 'https://youtubei.googleapis.com/youtubei/v1/browse', browseBytes, {}],
+  ];
+
+  for (const [name, mode, url, bodyBytes, argObj] of cases) {
+    const runner =
+      mode === 'loon' ? runLoonResponseScript :
+      mode === 'quanx' ? runQuanXResponseScript :
+      runResponseScript;
+    const upstreamRes = await runner({ code: upstreamScriptText, url, bodyBytes, argObj });
+    const currentRes = await runner({ code: scriptText, url, bodyBytes, argObj });
+    const upstreamOut = mode === 'quanx' ? new Uint8Array(upstreamRes.doneValue.bodyBytes) : upstreamRes.doneValue.body;
+    const currentOut = mode === 'quanx' ? new Uint8Array(currentRes.doneValue.bodyBytes) : currentRes.doneValue.body;
+    assert.equal(
+      Buffer.compare(Buffer.from(upstreamOut), Buffer.from(currentOut)),
+      0,
+      `Check 6 output mismatch vs upstream on ${name}`
+    );
+    if (name.endsWith('browse')) {
+      assert.equal(
+        upstreamRes.store.YouTubeAdvertiseInfo,
+        currentRes.store.YouTubeAdvertiseInfo,
+        `Check 6 YouTubeAdvertiseInfo mismatch on ${name}`
+      );
+      assert.notEqual(upstreamRes.store.YouTubeConfig, undefined, `Check 6 expected upstream to write YouTubeConfig on ${name}`);
+      assert.equal(currentRes.store.YouTubeConfig, undefined, `Check 6 current must NOT write YouTubeConfig on ${name}`);
+    }
+  }
+  console.log('PASS 6: Byte-for-byte output parity verified against unmodified upstream 65075cd across 10 Surge/Loon/QuanX cases (only YouTubeConfig write removed)');
 }
 
 console.log('ALL VERIFICATION CHECKS PASSED');
