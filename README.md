@@ -81,15 +81,15 @@ node tests/verify.mjs
 - **Check 2**：可執行程式碼與四份設定檔的靜態安全掃描（禁止第三方網址、`$httpClient`/`$task.fetch`/`eval`/`clientKey`/`log_event`）。
 - **Check 3 / 3b**：四份設定檔內腳本 URL 的 SHA 鎖定檢查，以及 `README.md` 中四份設定檔 40 碼 commit SHA 連結與磁碟檔案的 `git show` 逐位元組比對。
 - **Check 4**：規則正則一致性、四份設定檔 `-redirector*.googlevideo.com` MITM 排除一致性與客戶端語法結構檢查。
-- **Check 5**：自行構造的二進位 Protobuf 沙盒測試（涵蓋 **Surge / Shadowrocket / Stash**、**Loon** 與 **Quantumult X** 三套適配層）。
-- **Check 6**：與上游未修改基線（`65075cd`）的修改前後逐位元組輸出比對（共 10 組 Surge / Loon / Quantumult X 案例，確認輸出位元組完全一致，且僅移除 `YouTubeConfig` 寫入）。
+- **Check 5**：自行構造的二進位 Protobuf 沙盒測試，涵蓋全部 8 個攔截端點（`browse`、`next`、`player`、`search`、`reel/reel_watch_sequence`、`guide`、`account/get_setting`、`get_watch`）與 **Surge / Shadowrocket / Stash**、**Loon**、**Quantumult X** 三套適配層。
+- **Check 6**：與上游未修改基線（`65075cd`）的修改前後逐位元組輸出比對（共 12 組案例，覆蓋全部 8/8 個攔截端點與 Surge／Loon／Quantumult X 三套適配層；確認在這些人工構造樣本上輸出位元組完全一致，且僅移除 `YouTubeConfig` 寫入）。
 
 ### 已知限制與邊界（請如實評估）
 1. **無上游原始碼、非專業安全稽核**：上游僅發布編譯後的 JS（未公開 TypeScript 與 `.proto` 原始碼）。[youtube.response.js](Script/Youtube/youtube.response.js) 的 Section 1 仍保留上游編譯的 `fast-text-encoding`、`@protobuf-ts/runtime` 與 YouTube Protobuf 類別定義（經靜態搜尋未發現寫死的外部回傳伺服器或 `eval`，但靜態掃描不等於第三方專業安全稽核）。若未來 YouTube 變更 Protobuf 介面，因缺乏 `.proto` 原始碼，維護與除錯成本較高。
-2. **目前版本尚未完成實機驗證（無實機日誌可核實）**：倉庫中不包含實機抓包日誌；先前檢視的 Shadowrocket 日誌採集於本次重構（改為原生空 `200` 與清理 `f5b5eb9` 腳本）之前，因此不能證明目前版本於實機可用。改用原生空 `200` 對起播速度、畫中畫及播放穩定性的實際影響，以及五款客戶端（Surge、Shadowrocket、Loon、Stash、Quantumult X）的實機相容性，皆仍需在實機上驗證。
+2. **目前版本尚未完成實機驗證（無實機日誌可核實）**：倉庫中不包含實機抓包日誌；先前檢視的 Shadowrocket 日誌採集於 `2026-12-26 19:34`（早於改用 `[Map Local]` 空 `200` 的 `a8da418` 與清理腳本的 `f5b5eb9`，當時實際執行的是舊版 `youtube.request.js`）。因此，舊版 README 曾誤稱 `[Map Local]` 空 `200` 已獲實機佐證並不準確——目前版本（原生空 `200`＋`f5b5eb9` 清理後腳本＋五款客戶端設定檔）對起播速度、畫中畫與播放穩定性的實際表現，皆尚未完成實機驗證。
 3. **`*.googlevideo.com` MITM 解密範圍與耗電**：因 `/initplayback` 與影片串流 `/videoplayback` 共用 `*.googlevideo.com`，開啟 MITM 期間影片流量仍會經手機本機加解密，會帶來額外耗電與發熱（請參考上方省電建議）。
 4. **字幕翻譯非本機離線**：模組僅在字幕網址加上 `&tlang=<語言>`，實際翻譯仍由 YouTube 官方伺服器提供。
-5. **自動化測試僅使用自行構造的最小測試資料**：`tests/verify.mjs` 雖已加入與上游未修改版本（`65075cd`）的修改前後逐位元組輸出比對，但輸入皆為人工構造的最小 Protobuf 樣本，而非真實抓取的 YouTube API 回應，通過測試並不保證能正確處理所有真實 YouTube 回應格式或未來介面改動。
+5. **自動化測試僅使用自行構造的最小測試資料**：`tests/verify.mjs` 的 Check 6 雖已覆蓋全部 8/8 個攔截端點（共 12 組案例），但只能說明在這些自行構造的最小 Protobuf 樣本上，清理前後的輸出與上游未修改基線（`65075cd`）完全相同；它並不能證明上游或本倉庫的解析邏輯能正確處理所有真實的 YouTube API 回應或未來介面改動。
 
 ## 📜 授權與致謝
 

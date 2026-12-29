@@ -438,7 +438,7 @@ function buildGuideFixture() {
   return fieldBytes(6, guideSection);
 }
 
-function buildBrowseFixture() {
+function buildSectionListFixture() {
   const pad = Buffer.alloc(1024, 0x41);
   const pageadPayload = Buffer.concat([pad, Buffer.from('pagead')]);
   const adRichItem = fieldBytes(9999, pageadPayload);
@@ -458,8 +458,19 @@ function buildBrowseFixture() {
       fieldBytes(1, emlAdItem)
     )
   );
-  const sectionList = fieldBytes(49399797, fieldBytes(1, itemSection));
-  return fieldBytes(9, sectionList);
+  return fieldBytes(49399797, fieldBytes(1, itemSection));
+}
+
+function buildBrowseFixture() {
+  return fieldBytes(9, buildSectionListFixture());
+}
+
+function buildNextFixture() {
+  return fieldBytes(7, fieldBytes(51779735, fieldBytes(1, buildSectionListFixture())));
+}
+
+function buildSearchFixture() {
+  return fieldBytes(4, buildSectionListFixture());
 }
 
 // ---------------------------------------------------------------------------
@@ -583,6 +594,42 @@ function buildBrowseFixture() {
   console.log('PASS 5g: browse strips pagead & blackEml ads, caches ad field numbers, never writes YouTubeConfig');
 }
 
+// 5g2. next: strips >1000-byte pagead unknown field & blackEml entry, keeps organic item, caches blackNo/whiteNo
+{
+  const nextBytes = buildNextFixture();
+  const { doneValue, store } = await runResponseScript({
+    url: 'https://youtubei.googleapis.com/youtubei/v1/next',
+    bodyBytes: nextBytes,
+  });
+  const out = asText(doneValue.body);
+  assert.equal(out.includes('pagead'), false, 'next pagead richItem must be removed');
+  assert.equal(out.includes('inline_injection_entrypoint_layout.eml'), false, 'next blackEml richItem must be removed');
+  assert.equal(out.includes('NORMAL_VIDEO_KEEP_MARKER'), true, 'next organic richItem must remain');
+  const adCache = JSON.parse(store.YouTubeAdvertiseInfo);
+  assert.equal(adCache.blackNo.includes(9999), true, 'next ad field 9999 should be cached in blackNo');
+  assert.equal(adCache.whiteNo.includes(8888), true, 'next organic field 8888 should be cached in whiteNo');
+  assert.equal(store.YouTubeConfig, undefined, 'next must never write YouTubeConfig');
+  console.log('PASS 5g2: next strips pagead & blackEml ads, caches ad field numbers, never writes YouTubeConfig');
+}
+
+// 5g3. search: strips >1000-byte pagead unknown field & blackEml entry, keeps organic item, caches blackNo/whiteNo
+{
+  const searchBytes = buildSearchFixture();
+  const { doneValue, store } = await runResponseScript({
+    url: 'https://youtubei.googleapis.com/youtubei/v1/search',
+    bodyBytes: searchBytes,
+  });
+  const out = asText(doneValue.body);
+  assert.equal(out.includes('pagead'), false, 'search pagead richItem must be removed');
+  assert.equal(out.includes('inline_injection_entrypoint_layout.eml'), false, 'search blackEml richItem must be removed');
+  assert.equal(out.includes('NORMAL_VIDEO_KEEP_MARKER'), true, 'search organic richItem must remain');
+  const adCache = JSON.parse(store.YouTubeAdvertiseInfo);
+  assert.equal(adCache.blackNo.includes(9999), true, 'search ad field 9999 should be cached in blackNo');
+  assert.equal(adCache.whiteNo.includes(8888), true, 'search organic field 8888 should be cached in whiteNo');
+  assert.equal(store.YouTubeConfig, undefined, 'search must never write YouTubeConfig');
+  console.log('PASS 5g3: search strips pagead & blackEml ads, caches ad field numbers, never writes YouTubeConfig');
+}
+
 // 5h. Loon adapter (Cr) runtime test with native object $argument
 {
   const { playerBytes, captions } = buildPlayerFixture();
@@ -669,6 +716,8 @@ function buildBrowseFixture() {
     fieldBytes(2, concatBytes(fieldBytes(2, new Uint8Array(0)), fieldBytes(7, fieldBytes(1, Buffer.from('WATCH_AD_MARKER')))))
   );
   const browseBytes = buildBrowseFixture();
+  const nextBytes = buildNextFixture();
+  const searchBytes = buildSearchFixture();
 
   const cases = [
     ['surge player', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false', playerBytes, { captionLang: 'zh-Hant' }],
@@ -677,6 +726,8 @@ function buildBrowseFixture() {
     ['surge account/get_setting', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/account/get_setting', new Uint8Array(), {}],
     ['surge get_watch', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/get_watch?id=test', watchBytes, {}],
     ['surge browse', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/browse', browseBytes, {}],
+    ['surge next', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/next', nextBytes, {}],
+    ['surge search', 'surge', 'https://youtubei.googleapis.com/youtubei/v1/search', searchBytes, {}],
     ['loon player', 'loon', 'https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false', playerBytes, { captionLang: 'zh-Hant', blockUpload: true, blockImmersive: true, blockShorts: true, debug: false }],
     ['loon guide', 'loon', 'https://youtubei.googleapis.com/youtubei/v1/guide', guideBytes, { captionLang: 'off', blockUpload: true, blockImmersive: true, blockShorts: true, debug: false }],
     ['quanx player', 'quanx', 'https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false', playerBytes, {}],
@@ -697,7 +748,7 @@ function buildBrowseFixture() {
       0,
       `Check 6 output mismatch vs upstream on ${name}`
     );
-    if (name.endsWith('browse')) {
+    if (/(?:browse|next|search)$/.test(name)) {
       assert.equal(
         upstreamRes.store.YouTubeAdvertiseInfo,
         currentRes.store.YouTubeAdvertiseInfo,
@@ -707,7 +758,7 @@ function buildBrowseFixture() {
       assert.equal(currentRes.store.YouTubeConfig, undefined, `Check 6 current must NOT write YouTubeConfig on ${name}`);
     }
   }
-  console.log('PASS 6: Byte-for-byte output parity verified against unmodified upstream 65075cd across 10 Surge/Loon/QuanX cases (only YouTubeConfig write removed)');
+  console.log('PASS 6: Byte-for-byte output parity verified against unmodified upstream 65075cd across 12 cases covering all 8/8 endpoints (only YouTubeConfig write removed)');
 }
 
 console.log('ALL VERIFICATION CHECKS PASSED');
