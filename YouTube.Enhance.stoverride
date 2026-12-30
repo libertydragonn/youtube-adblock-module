@@ -3,12 +3,14 @@
 #   - Removed third-party Cloudflare Worker & initplayback/log_event JS scripts
 #   - Replaced initplayback handling with native http.url-rewrite reject-200
 #   - Adapted to Stash .stoverride format; pinned script-providers URL to immutable commit SHA f5b5eb9bfc010252e6b94c7211192e749ed4fdde
+#   - Added self-hosted icon pinned to immutable commit SHA bb85953b2c84c82df83b10c6356834f83c60c780 (2026-12-30)
 
 name: 'Youtube (Music) Enhance'
 desc: '适用于 Youtube & Youtube Music（移除第三方 Worker，单脚本 + 原生 reject-200，脚本锁定固定提交）'
 author: 'Maasea (Modified by libertydragonn)'
 homepage: 'https://github.com/libertydragonn/youtube-adblock-module'
-date: '2026-12-28'
+icon: 'https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/bb85953b2c84c82df83b10c6356834f83c60c780/Assets/youtube-enhance.png'
+date: '2026-12-30'
 version: '1.0.0'
 
 rules:

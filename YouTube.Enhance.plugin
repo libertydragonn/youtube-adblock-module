@@ -2,15 +2,17 @@
 #!desc = 适用于 Youtube & Youtube Music（移除第三方 Worker，单脚本 + 原生 reject-200，脚本锁定固定提交）
 #!author = Maasea (Modified by libertydragonn)
 #!homepage = https://github.com/libertydragonn/youtube-adblock-module
+#!icon = https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/bb85953b2c84c82df83b10c6356834f83c60c780/Assets/youtube-enhance.png
 #!system = iOS,iPadOS
 #!tag = YouTube, AdBlock
-#!date = 2026-12-28
+#!date = 2026-12-30
 #
 # Original work: Maasea/sgmodule (https://github.com/Maasea/sgmodule), Apache License 2.0
 # Modified by libertydragonn (2026-12-28):
 #   - Removed third-party Cloudflare Worker & initplayback/log_event JS scripts
 #   - Replaced initplayback handling with native [Rewrite] reject-200
 #   - Adapted to Loon .plugin format; pinned script-path to immutable commit SHA f5b5eb9bfc010252e6b94c7211192e749ed4fdde
+#   - Added self-hosted icon pinned to immutable commit SHA bb85953b2c84c82df83b10c6356834f83c60c780 (2026-12-30)
 
 [Argument]
 blockUpload = switch,true,tag=屏蔽上传按钮,desc=隐藏 YouTube 底部栏上传 (+) 按钮
