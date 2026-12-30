@@ -13,12 +13,12 @@ YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已�
 
 ### 不可變完整 commit SHA 連結（最安全，建議使用）
 
-| 客戶端（App Store 下載） | 設定檔 | 互動參數 | 內嵌 QUIC 封鎖 | 不可變安裝連結（SHA：`e51535d`） |
+| 客戶端（App Store 下載） | 設定檔 | 互動參數 | 內嵌 QUIC 封鎖 | 不可變安裝連結（SHA：`5f4bb1e`） |
 | :--- | :--- | :---: | :---: | :--- |
-| [Surge](https://apps.apple.com/us/app/surge-6/id1442620678) / [Shadowrocket（小火箭）](https://apps.apple.com/us/app/shadowrocket/id932747118) | [YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.sgmodule` |
-| [Loon](https://apps.apple.com/us/app/loon/id1373567447) | [YouTube.Enhance.plugin](YouTube.Enhance.plugin) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.plugin` |
-| [Stash](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349) | [YouTube.Enhance.stoverride](YouTube.Enhance.stoverride) | 預設 JSON | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.stoverride` |
-| [Quantumult X](https://apps.apple.com/us/app/quantumult-x/id1443988620) | [YouTube.Enhance.snippet](YouTube.Enhance.snippet) | 不支援 | **需手動設定** | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/e51535d69bac871dcf8fee83e17bcc6b23c21424/YouTube.Enhance.snippet` |
+| [Surge](https://apps.apple.com/us/app/surge-6/id1442620678) / [Shadowrocket（小火箭）](https://apps.apple.com/us/app/shadowrocket/id932747118) | [YouTube.Enhance.sgmodule](YouTube.Enhance.sgmodule) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/5f4bb1e06ad5c482f19e485121d78101e75e0b8d/YouTube.Enhance.sgmodule` |
+| [Loon](https://apps.apple.com/us/app/loon/id1373567447) | [YouTube.Enhance.plugin](YouTube.Enhance.plugin) | 支援 | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/5f4bb1e06ad5c482f19e485121d78101e75e0b8d/YouTube.Enhance.plugin` |
+| [Stash](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349) | [YouTube.Enhance.stoverride](YouTube.Enhance.stoverride) | 預設 JSON | 支援 | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/5f4bb1e06ad5c482f19e485121d78101e75e0b8d/YouTube.Enhance.stoverride` |
+| [Quantumult X](https://apps.apple.com/us/app/quantumult-x/id1443988620) | [YouTube.Enhance.snippet](YouTube.Enhance.snippet) | 不支援 | **需手動設定** | `https://raw.githubusercontent.com/libertydragonn/youtube-adblock-module/5f4bb1e06ad5c482f19e485121d78101e75e0b8d/YouTube.Enhance.snippet` |
 
 ### 可變動連結（便利追蹤更新，但不防帳號被盜改寫設定檔）
 
@@ -63,7 +63,7 @@ YouTube & YouTube Music 去廣告模組／插件／覆寫／重寫集合（已�
    - 移除 `youtube.response.config.*` / `youtube.ump.encrypted.*` Protobuf 類別、`onesieHotConfig`（`clientKey`/`encryptKey`）提取與 `YouTubeConfig` 寫入，以及未使用的 `$httpClient` / `$task.fetch` 方法。
    - 將檔案內 **Section 2（全部自訂回應處理邏輯與客戶端適配層）** 格式化為易讀多行 JS 並補上空值防護。
 3. **鎖定腳本路徑與提供完整 SHA 設定檔連結**
-   - 四份客戶端設定檔（`.sgmodule`、`.plugin`、`.stoverride`、`.snippet`）的腳本網址皆鎖定於固定 commit SHA `f5b5eb9bfc010252e6b94c7211192e749ed4fdde`，並在 `README.md` 列出四份設定檔對應的完整 40 碼 commit SHA 安裝連結（`e51535d69bac871dcf8fee83e17bcc6b23c21424`）。
+   - 四份客戶端設定檔（`.sgmodule`、`.plugin`、`.stoverride`、`.snippet`）的腳本網址皆鎖定於固定 commit SHA `f5b5eb9bfc010252e6b94c7211192e749ed4fdde`，並在 `README.md` 列出四份設定檔對應的完整 40 碼 commit SHA 安裝連結（`5f4bb1e06ad5c482f19e485121d78101e75e0b8d`）。
 4. **統一四份設定檔的 MITM 排除規則**
    - 四份設定檔皆排除 `-redirector*.googlevideo.com`，僅解密 `*.googlevideo.com` 與 `youtubei.googleapis.com`。
 5. **移除與 YouTube 無關的其他模組與腳本**
@@ -79,7 +79,7 @@ node tests/verify.mjs
 涵蓋項目：
 - **Check 1**：JS 語法檢查與五個已修改檔案的 Apache 2.0 聲明檢查。
 - **Check 2**：可執行程式碼與四份設定檔的靜態安全掃描（禁止第三方網址、`$httpClient`/`$task.fetch`/`eval`/`clientKey`/`log_event`）。
-- **Check 3 / 3b**：四份設定檔內腳本 URL 的 SHA 鎖定檢查，以及 `README.md` 中四份設定檔 40 碼 commit SHA 連結與磁碟檔案的 `git show` 逐位元組比對。
+- **Check 3 / 3b / 3c**：四份設定檔內腳本 URL 的 SHA 鎖定檢查、`README.md` 中四份設定檔 40 碼 commit SHA 連結與磁碟檔案的逐位元組比對，以及 Loon／Stash 自託管圖標 URL 的 40 碼 SHA 鎖定與有效 PNG 逐位元組比對。
 - **Check 4**：規則正則一致性、四份設定檔 `-redirector*.googlevideo.com` MITM 排除一致性與客戶端語法結構檢查。
 - **Check 5**：自行構造的二進位 Protobuf 沙盒測試，涵蓋全部 8 個攔截端點（`browse`、`next`、`player`、`search`、`reel/reel_watch_sequence`、`guide`、`account/get_setting`、`get_watch`）與 **Surge / Shadowrocket / Stash**、**Loon**、**Quantumult X** 三套適配層。
 - **Check 6**：與上游未修改基線（`65075cd`）的修改前後逐位元組輸出比對（共 12 組案例，覆蓋全部 8/8 個攔截端點與 Surge／Loon／Quantumult X 三套適配層；確認在這些人工構造樣本上輸出位元組完全一致，且僅移除 `YouTubeConfig` 寫入）。

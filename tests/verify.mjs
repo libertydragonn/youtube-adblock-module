@@ -154,6 +154,41 @@ for (const filename of ['YouTube.Enhance.sgmodule', 'YouTube.Enhance.plugin', 'Y
 console.log('PASS 3b: README.md full-SHA immutable links for all 4 configs verified byte-for-byte against git');
 
 // ---------------------------------------------------------------------------
+// Check 3c: Loon and Stash icon URLs pin immutable SHA and match valid PNG
+// ---------------------------------------------------------------------------
+const iconMatches = [
+  ['YouTube.Enhance.plugin', loonText.match(/^#!icon\s*=\s*(\S+)$/m)?.[1]],
+  ['YouTube.Enhance.stoverride', stashText.match(/^icon:\s*'([^']+)'$/m)?.[1]],
+];
+const expectedIconRe =
+  /^https:\/\/raw\.githubusercontent\.com\/libertydragonn\/youtube-adblock-module\/([0-9a-f]{40})\/Assets\/youtube-enhance\.png$/;
+let iconSha = null;
+for (const [label, iconUrl] of iconMatches) {
+  assert.ok(iconUrl, `${label}: missing icon URL`);
+  const m = iconUrl.match(expectedIconRe);
+  assert.ok(m, `${label}: icon URL must be self-hosted and pinned to a 40-char commit SHA, got: ${iconUrl}`);
+  if (iconSha === null) iconSha = m[1];
+  else assert.equal(m[1], iconSha, `${label}: icon SHA ${m[1]} differs from ${iconSha}`);
+}
+const iconPath = path.join(repoRoot, 'Assets/youtube-enhance.png');
+const iconDiskBytes = fs.readFileSync(iconPath);
+const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+assert.equal(
+  Buffer.compare(iconDiskBytes.subarray(0, 8), pngSig),
+  0,
+  'Assets/youtube-enhance.png does not have a valid PNG signature'
+);
+const iconBlobFromGit = execFileSync('git', ['-C', repoRoot, 'show', `${iconSha}:Assets/youtube-enhance.png`], {
+  maxBuffer: 10 * 1024 * 1024,
+});
+assert.equal(
+  Buffer.compare(iconBlobFromGit, iconDiskBytes),
+  0,
+  `Assets/youtube-enhance.png on disk differs from pinned commit ${iconSha}`
+);
+console.log(`PASS 3c: Loon and Stash icon URLs pin immutable SHA ${iconSha} (valid PNG, byte-for-byte match)`);
+
+// ---------------------------------------------------------------------------
 // Check 4: Regex parity across all 4 configs & client-specific structure
 // ---------------------------------------------------------------------------
 const regexSets = [
